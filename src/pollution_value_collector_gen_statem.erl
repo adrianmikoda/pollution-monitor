@@ -24,7 +24,7 @@ adding_values({call, From}, {new_value, Date, Type, Value}, {Id, Readings}) ->
 adding_values({call, From}, store_data, {Id, Readings}) ->
   Results = lists:map(
     fun({Date, Type, Value}) ->
-      pollution_gen_server:addValue(Id, Date, Type, Value)
+      pollution_gen_server:add_value(Id, Date, Type, Value)
     end, Readings),
   case lists:keyfind(error, 1, Results) of
     {error, Message} ->

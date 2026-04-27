@@ -22,7 +22,7 @@ update_station(Name, Station, Stations, Monitor) ->
   NewStations = dict:store(Name, Station, Stations),
   Monitor#monitor{stations = NewStations}.
 
-add_station(Name, Coordinates, Monitor) when is_list(Name), is_tuple(Coordinates) ->
+add_station(Name, Coordinates, Monitor) ->
   Stations = Monitor#monitor.stations,
   case dict:find(Name, Stations) of
     error ->
@@ -118,14 +118,6 @@ get_min_reading(Type, Station) ->
 get_station(Id, Monitor) ->
   Stations = Monitor#monitor.stations,
   case Id of
-    Name when is_list(Name) ->
-      case dict:find(Name, Stations) of
-        error ->
-          ErrorMessage = lists:flatten(io_lib:format("station ~s does not exist", [Name])),
-          {error, ErrorMessage};
-        {ok, Station} ->
-          Station
-      end;
     Coordinates when is_tuple(Coordinates) ->
       StationsList = dict:to_list(Monitor#monitor.stations),
       FoundStations = [S || {_, S} <- StationsList, S#station.coordinates == Coordinates],
@@ -134,6 +126,14 @@ get_station(Id, Monitor) ->
           ErrorMessage = lists:flatten(io_lib:format("station at ~w does not exist", [Coordinates])),
           {error, ErrorMessage};
         [Station|_] ->
+          Station
+      end;
+    Name ->
+      case dict:find(Name, Stations) of
+        error ->
+          ErrorMessage = lists:flatten(io_lib:format("station ~s does not exist", [Name])),
+          {error, ErrorMessage};
+        {ok, Station} ->
           Station
       end
   end.
